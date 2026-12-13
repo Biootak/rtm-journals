@@ -810,7 +810,12 @@ html[data-lamp] .pane-scroll { background: radial-gradient(circle at 50% 0%, rgb
 }
 
 /* --------------------------------------------------------- annotation -- */
-.anno-layer { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; z-index:3; overflow:visible; }
+/* The layer is an overlay, not content: it has to be able to grow past the
+   plate into the board margin. The global `img, svg, video, canvas` reset
+   (`max-width:100%`) was quietly clamping it to the stage, so every mark was
+   mapped through a viewBox squeezed to half its width and landed somewhere
+   else — drawing worked, but the mark appeared in the wrong place. */
+.anno-layer { position:absolute; inset:0; width:100%; height:100%; max-width:none; max-height:none; display:block; pointer-events:none; z-index:3; overflow:visible; }
 /* Over the margin the layer and the board have to agree to the pixel: both are
    driven by the same two custom properties, and JS keeps those in step with the
    stage's current on-screen size. */

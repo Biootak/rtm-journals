@@ -3795,6 +3795,10 @@ function computeFitScale() {
   const box = viewerBox();
   const z = App.viewer.zoom;
   if (!box || !z.natW || !z.natH) return 1;
+  /* A pane that is still collapsing to nothing measures a "fit" of zero, which
+     clamps to the 5% floor — and the plate then opens as a postage stamp and
+     stays one. Refuse to answer until there is a real box to fit into. */
+  if (box.contentW < 2 || box.contentH < 2) return 1;
   return clamp(Math.min(box.contentW / z.natW, box.contentH / z.natH), ZOOM_FLOOR, 3);
 }
 
@@ -3806,6 +3810,7 @@ function computeWidthScale() {
   const box = viewerBox();
   const z = App.viewer.zoom;
   if (!box || !z.natW) return 1;
+  if (box.contentW < 2) return 1;
   return clamp(box.contentW / z.natW, ZOOM_FLOOR, 3);
 }
 
@@ -3922,6 +3927,11 @@ window.RTM_VIEWER = {
 /* The notes panel's «پرش به نشانه» calls this through the global lookup; it was
    never exposed, so choosing a note in a zoomed-out plate did nothing. */
 window.zoomToRect = zoomToRect;
+/* Same contract for messages: annotate.js reports every folder/bake/export
+   result through `window.showToast` and falls back to `console.info` when it is
+   missing. Inside this IIFE the name was never on `window`, so «پوشه‌ای وصل
+   نیست» and «روی دیسک نوشته شد» were only ever printed to the console. */
+window.showToast = showToast;
 
 /* The plate is only "shown" once this runs: it lifts the loading veil and lets
    the zoom code measure the image. Both the `load` event and renderViewer's own
@@ -3956,6 +3966,19 @@ function initViewerForImage() {
   if (!img || !img.naturalWidth) return;
   z.natW = img.naturalWidth;
   z.natH = img.naturalHeight;
+  /* Opening the next plate before the last one has gone decodes the bitmap
+     while the pane is still zero-sized; sizing the stage then gives a stamp.
+     Wait for the layout instead of baking the wrong scale into the plate. */
+  const box = viewerBox();
+  if (!box || box.contentW < 2 || box.contentH < 2) {
+    const tries = (z.settleTries = (z.settleTries || 0) + 1);
+    if (tries <= 40) {
+      requestAnimationFrame(() => {
+        if (App.viewer.zoom === z && img.naturalWidth === z.natW) initViewerForImage();
+      });
+      return;
+    }
+  }
   z.fit = computeFitScale();
   z.fitW = computeWidthScale();
   const pref = App.settings.imageFit;
