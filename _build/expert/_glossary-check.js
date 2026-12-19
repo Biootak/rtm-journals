@@ -24,6 +24,10 @@ const BAD = [
   ['پرچم', 'FL', 'FL (هرگز پرچم)'],
 ];
 
+/* «پرچم دروغین» is a false flag — a political lie, not a Flag Limit. The
+   announcement posts use it that way, so it is not glossary drift. */
+const FALSE_FLAG = /پرچم(?:\u200cها|\u200cهای)?\s+دروغین/g;
+
 const pages = process.argv.slice(2).filter(a => !a.startsWith('--'));
 if (!pages.length) { console.error('usage: _glossary-check.js <page> ...'); process.exit(1); }
 
@@ -42,7 +46,12 @@ for (const page of pages) {
     if (!hits.length) continue;
     bad++;
     let count = 0;
-    for (const [, v] of hits) { re.lastIndex = 0; count += (String(v).match(re) || []).length; }
+    for (const [, v] of hits) {
+      const text = String(v).replace(FALSE_FLAG, ' ');
+      re.lastIndex = 0;
+      count += (text.match(re) || []).length;
+    }
+    if (!count) { bad--; continue; }
     console.log(page + ' | «' + word + '» x' + count +
       ' — use «' + good + '» for ' + en);
   }

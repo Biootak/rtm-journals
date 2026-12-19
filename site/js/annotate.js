@@ -330,6 +330,27 @@ const Anno = (function () {
      properties the stylesheet uses. The stage keeps its own size, so the
      plate never shrinks when the margin opens. */
   let boardPadKey = '';
+  /* The margin belongs *around* the plate, so opening or closing the board must
+     not move the chart. Adding padding shifts the stage inside the scroller by
+     exactly that much; spending the shift on the scroll offsets keeps the plate
+     where the reader was looking. Without this, turning note mode on threw the
+     chart half a screen to the right and down — the plate then sat in a corner of
+     its own work space, half of it outside the pane. */
+  function setBoardPad(padY, padX) {
+    const board = document.getElementById('lbBoard');
+    const stage = document.getElementById('lbImageStage');
+    const lb = document.getElementById('lightbox');
+    if (!board || !stage || !lb) return;
+    const scroller = document.getElementById('lbImageScroll');
+    const before = stage.getBoundingClientRect();
+    board.style.padding = padX || padY ? padY + 'px ' + padX + 'px' : '';
+    lb.style.setProperty('--board-pad-x', padX + 'px');
+    lb.style.setProperty('--board-pad-y', padY + 'px');
+    if (!scroller) return;
+    const after = stage.getBoundingClientRect();
+    scroller.scrollLeft += after.left - before.left;
+    scroller.scrollTop += after.top - before.top;
+  }
   function paintBoardPad() {
     const board = document.getElementById('lbBoard');
     const stage = document.getElementById('lbImageStage');
@@ -338,9 +359,7 @@ const Anno = (function () {
     if (!boardOn()) {
       if (boardPadKey === '') return;
       boardPadKey = '';
-      board.style.padding = '';
-      lb.style.setProperty('--board-pad-x', '0px');
-      lb.style.setProperty('--board-pad-y', '0px');
+      setBoardPad(0, 0);
       return;
     }
     const r = stage.getBoundingClientRect();
@@ -349,9 +368,7 @@ const Anno = (function () {
     const key = padX + 'x' + padY;
     if (key === boardPadKey) return;
     boardPadKey = key;
-    board.style.padding = padY + 'px ' + padX + 'px';
-    lb.style.setProperty('--board-pad-x', padX + 'px');
-    lb.style.setProperty('--board-pad-y', padY + 'px');
+    setBoardPad(padY, padX);
   }
 
   /* Default footprint: big enough to read a wireframe, small enough that the
@@ -2166,6 +2183,12 @@ const Anno = (function () {
         && now - lastTap.at < 420
         && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 9) {
         lastTap = null;
+        /* The mark is focusable, so the browser's own default action for this
+           pointerdown would move focus onto it — after this listener has run,
+           and therefore straight off the textarea openMark is about to focus.
+           That blur closed the editor the instant it opened, which is why the
+           text could never be typed. Keep the default out of the way. */
+        e.preventDefault();
         openMark(id, e.clientX, e.clientY);
         return;
       }
@@ -2873,6 +2896,18 @@ const Anno = (function () {
        a previous reading must not delete it on the first keystroke. */
     const end = editor.value.length;
     editor.setSelectionRange(end, end);
+    /* Belt and braces: any default action that lands after this task (a
+       pointerdown focusing the mark under the finger, a click on the plate)
+       can still take the caret away. Claim it back once, after the task, so a
+       reader who double-clicks a note can simply start typing. */
+    if (document.activeElement !== editor) {
+      requestAnimationFrame(() => {
+        if (!editor || editor.hidden || document.activeElement === editor) return;
+        editor.focus({ preventScroll: true });
+        const tail = editor.value.length;
+        editor.setSelectionRange(tail, tail);
+      });
+    }
     editor.style.height = 'auto';
     editor.style.height = Math.min(editor.scrollHeight, 320) + 'px';
     paintQuick();
@@ -4194,7 +4229,12 @@ const Anno = (function () {
     const lb = $('#lightbox');
     if (!lb) return false;
     const on = force === undefined ? !lb.classList.contains('is-annotating') : !!force;
-    const hadBoard = boardOn();
+    /* Two things move when the mode flips: the rail takes a row away from the
+       pane, and the board takes its margin. Both are layout, not a scroll the
+       reader asked for, so remember where the plate stood and put it back. */
+    const stageEl = document.getElementById('lbImageStage');
+    const scrollerEl = document.getElementById('lbImageScroll');
+    const anchorBefore = stageEl && scrollerEl ? stageEl.getBoundingClientRect() : null;
     lb.classList.toggle('is-annotating', on);
     /* Turning the mode on or off always leaves the list shut: the column is
        asked for, never handed over — and a shut column gives the plate its
@@ -4227,7 +4267,14 @@ const Anno = (function () {
     /* The layer's viewBox and the board's padding both depend on the mode. */
     paintBoardPad();
     renderLayer();
-    if (hadBoard !== boardOn()) requestAnimationFrame(centerBoard);
+    /* Whatever drift is left over — the rail's new row above all — is spent on
+       the scroll offsets here, so the plate is pixel-identical before and after
+       the pencil is pressed. No re-centring: the reader's view is the ruler. */
+    if (anchorBefore && stageEl && scrollerEl) {
+      const after = stageEl.getBoundingClientRect();
+      scrollerEl.scrollLeft += after.left - anchorBefore.left;
+      scrollerEl.scrollTop += after.top - anchorBefore.top;
+    }
     return on;
   }
 

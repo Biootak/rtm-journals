@@ -49,15 +49,17 @@ const FA_WORD = /[\u0621-\u063A\u0641-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06CC
    single match is not a defect; only a run of English words is residue. */
 const EN = /\b(?:the|and|is|are|was|were|this|that|these|those|with|have|has|had|will|would|you|your|not|for|but|from|they|them|there|what|when|where|which|who|how|can|could|should|just|like|about|into|than|then|also|only|more|some|all|any|very|much|need|know|think|want|make|made|get|got|see|look|going|been|being|does|did|doing|because|after|before|over|under|again|still|even|well|good|bad|here|now|out|off|down|up|believe|suppose|obvious|obviously|actually|basically|exactly|anyway|maybe|really|pretty|quite|rather|perhaps|though|although|however|therefore|instead|unless|until|while|during|without|within|between|through|around|against|toward|towards|already|almost|always|never|sometimes|usually|often|soon|later|early|enough|another|other|same|different|first|last|next|new|old|big|small|long|short|high|low|right|wrong|true|false|sure|clear|simple|easy|hard|difficult|important|interesting|possible|impossible)\b/i;
 
+/* Each pattern needs a word start before «می»: «عمومی شود» and «کمی کند» are
+   ordinary Persian, only «می شود» (a spaced auxiliary) is a calque. */
 const CALQUES = [
   [/در\s+fact/gi, 'در واقع'],
   [/در\s+reality/gi, 'در واقعیت'],
   [/به\s+عنوان\s+یک\s+نتیجه/gi, 'در نتیجه'],
-  [/می\s+باشد/g, 'است'],
-  [/می\s+توانید/g, 'می‌توانید'],
-  [/می\s+توانم/g, 'می‌توانم'],
-  [/می\s+شود/g, 'می‌شود'],
-  [/می\s+کند/g, 'می‌کند'],
+  [/(?<![\u0600-\u06FF])می\s+باشد/g, 'می‌باشد'],
+  [/(?<![\u0600-\u06FF])می\s+توانید/g, 'می‌توانید'],
+  [/(?<![\u0600-\u06FF])می\s+توانم/g, 'می‌توانم'],
+  [/(?<![\u0600-\u06FF])می\s+شود/g, 'می‌شود'],
+  [/(?<![\u0600-\u06FF])می\s+کند/g, 'می‌کند'],
   [/بیرون\s+رفتن\s+از/gi, 'خروج از'],
   [/پول\s+در\s+دست/gi, 'با سود'],
   [/آهنگی\s+است/gi, 'داستانی است'],
@@ -101,14 +103,22 @@ function auditPost(en, fa) {
   const broken = faText.match(/[\u0600-\u06FF]+[A-Za-z]{2,}[\u0600-\u06FF]+/g) || [];
   if (broken.length) issues.push('broken-word');
 
-  const unbalancedIn = list => list.some(p => {
-    const pairs = [['«', '»'], ['(', ')'], ['[', ']'], ['{', '}']];
-    return pairs.some(([a, b]) => (p.split(a).length !== p.split(b).length));
-  });
-  // The source itself may split a parenthetical across paragraphs; only a
-  // mismatch the English does not have is a translation defect.
-  const dangling = faParas.some(p => p.trim().length > 40 && STOP_END.test(p.trim()));
-  const unbalanced = !unbalancedIn(enParas) && unbalancedIn(faParas);
+  /* A pair that opens in one paragraph and closes in the next is how a quote
+     spanning two paragraphs prints in both languages, so the check runs over
+     the whole post: what matters is whether the Persian leaves a quote,
+     bracket or brace open somewhere the English does not. */
+  /* Smileys («:)», «:(») are not brackets. Only the colon-led form is
+     removed: «):» after a real parenthesis is punctuation, not a face. */
+  const stripEmoticons = t => String(t || '').replace(/[:;=8][-^']?[)(\]]/g, '');
+  const openPairs = text => [['«', '»'], ['(', ')'], ['[', ']'], ['{', '}']]
+    .filter(([a, b]) => stripEmoticons(text).split(a).length !== stripEmoticons(text).split(b).length);
+  // A browser print wraps mid-sentence, so an English paragraph can end on
+  // «and» or «because». The Persian mirrors that paragraph one-for-one, so a
+  // trailing connector only matters when English finished a sentence there.
+  const endsSentence = t => /[.!?؟…][\s"'”’)\]]*$/.test(String(t || '').trim());
+  const dangling = faParas.some((p, i) => p.trim().length > 40 && STOP_END.test(p.trim())
+    && !(enParas[i] && !endsSentence(enParas[i])));
+  const unbalanced = openPairs(faText).some(([open]) => !openPairs(String(en || '')).some(([e]) => e === open));
   if (dangling || unbalanced) issues.push('fragment');
 
   const faChars = faText.replace(/\s+/g, '').length;

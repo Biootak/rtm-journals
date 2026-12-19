@@ -381,3 +381,31 @@ price/R multiple, a quote head without `نوشت:`, or any lexicon defect.
   words such as "decline/decided" as chart dates.
 - The validator and QA now check number fidelity and quote heads, not just
   paragraph counts.
+
+## Full review pass: salivan + if (100% of posts)
+
+Every translated post of both journals was re-read against its English source
+(1,020 of 1,127 in salivan, 3,401 of 3,448 in if; the rest have no prose or are
+not translated yet): paragraph parity, numbers, quote-head sync, glossary
+terms, rare-token scan for garbled words, and sentence-level meaning checks.
+
+- Meaning fixes (batch edits): the inverted question in `if_p121_20/21`
+  («تنها سناریو … این نیست که» → «این است که»), the false-cause reading of
+  `if_p133_13` (FL-B is a *flag limit*; engulf/سوئینگ لوی), idiom repairs
+  (`if_p130_5/18`, `if_p106_12`, `if_p30_7`, `if_p16_1`, `if_p118_11`,
+  `if_p105_1`, `if_p106_1`, `if_p110_17..19`, `salivan_p8_2`,
+  `salivan_p38_11/19`, `salivan_p39_6`, `salivan_p36_2`), garbled text
+  (`غاپرچمیر` → «غافلگیر و سپاسگزار» in `salivan_p17_18/21`, `ژورنت` →
+  «ژورنالت», `انرژیت` → «انرژی‌ات», `Goldman Suchs` → `Goldman Sachs`),
+  «IF بزرگ» (GREAT IF) → «IF بزرگوار» in 8 posts.
+- Glossary: `کینک` → `پیچش` (8 posts on if-p127), `هدف` → `تارگت` where the
+  source says *target* (54 posts), `سیلابس` → `برنامهٔ درسی`, `سوئینگ`
+  spelling, `پایهٔ حرکت خبر` → «جهت دکلِ خبر».
+- Pipeline finding: `lexicon.js` MT_FIXES rewrites `استاپ‌لاس`/`استاپلاس` →
+  `حد ضرر` and `شکار استاپ` → `شکار حد ضرر` at bake time (widened `\s`
+  includes ZWNJ), so a hand batch must use «حد ضرر» for the noun; suffixed
+  forms (`استاپ‌لاسم`, `استاپ‌لاس‌ها`) escape the rule and were normalised by
+  hand (6 posts on salivan).
+- Gate: `workflow.js --validate` → accepted 34354, rejected 0; baked, rebuilt,
+  `qa-translations.js` + `audit-quality.js` clean for both journals;
+  `site/sw.js` VERSION `rtm-v100`.

@@ -28,13 +28,12 @@ Generated over 34354 posts with text from _build/parsed.json.
 | missing prices/integers (>=3 digits) | 0 |
 | machine paragraph-count drift | 0 |
 | length ratio outliers | 0 |
-| reused Persian blocks | 6 |
+| reused Persian blocks | 5 |
 
 ## Reused Persian blocks
 
 - diamond_p1_17, diamond_p1_18 (expert) — 592 chars
 - drswing_p9_215, drswing_p9_216 (expert) — 194 chars
-- if_p106_10, if_p106_11 (expert) — 66 chars
 - staurum_p19_452, staurum_p19_2 (expert) — 431 chars
 - staurum_p19_453, staurum_p19_3 (expert) — 3002 chars
 - staurum_p19_454, staurum_p19_4 (expert) — 339 chars
