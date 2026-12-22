@@ -1,5 +1,5 @@
-/* ==========================================================================
-   RTM Journal Archive — "Aurora" premium redesign (2026-11-07)
+﻿/* ==========================================================================
+   RTM Journal Archive â€” "Aurora" premium redesign (2026-11-07)
    Dark-first fluid glass editorial. Fixes every RD-* complaint class:
    auto-hiding slim header, fluid video-like plate viewer, fully fluid page
    width, RTL-safe bidi, 40px touch targets, one --fs token, no horizontal
@@ -133,7 +133,7 @@ html[data-theme="dark"] {
 }
 
 /* ---------------------------------------------------------- reading lamp -- */
-/* The lamp is not a theme — it is a reading posture laid over either base.
+/* The lamp is not a theme â€” it is a reading posture laid over either base.
    Two warm casts (a dark room, a sepia page) plus the comforts a long session
    asks for: calmer motion, softer pictures, and the chrome already gone via
    .focus-mode. */
@@ -176,9 +176,15 @@ html[data-lamp] *, html[data-lamp] *::before, html[data-lamp] *::after {
   animation-duration: .01ms !important; animation-iteration-count: 1 !important;
   transition-duration: .01ms !important;
 }
+/* The viewer measures the board and the stage right after writing their
+   padding/size (setBoardPad, setZoom). A transition on those properties makes
+   that read return the old geometry, so the scroll compensation lands on zero
+   and the plate jumps to a corner. The lamp's blanket rule above must not
+   reach them. */
+html[data-lamp] .pane-board, html[data-lamp] .pane-stage { transition: none !important; }
 html[data-lamp] img { filter: sepia(.16) saturate(.86) contrast(.96); }
 html[data-lamp="sepia"] img { filter: sepia(.24) saturate(.90) contrast(.97); }
-/* Paper grain — one fixed tile of desaturated feTurbulence noise over the whole
+/* Paper grain â€” one fixed tile of desaturated feTurbulence noise over the whole
    reading surface, blended with overlay so it reads as paper fibre on both the
    sepia page and the dark room. Chrome (masthead 90+, sheets, viewer) paints
    above it and stays clean. */
@@ -188,12 +194,12 @@ html[data-lamp] body::before {
   background-size: 180px 180px;
   mix-blend-mode: overlay; opacity: .12;
 }
-/* On cream paper the fibres read as darker specks — multiply is the honest
+/* On cream paper the fibres read as darker specks â€” multiply is the honest
    blend. On the dark room the same tile lifts toward light dust instead. */
 html[data-lamp="sepia"] body::before { mix-blend-mode: multiply; opacity: .14; }
 html[data-lamp="dark"] body::before { mix-blend-mode: screen; opacity: .10; }
 /* A soft vignette keeps the eye near the text column instead of the glare at
-   the screen edges — the same trick a reading lamp throws on a desk. */
+   the screen edges â€” the same trick a reading lamp throws on a desk. */
 html[data-lamp="sepia"] body::after {
   content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none;
   background: radial-gradient(115% 88% at 50% 42%, transparent 52%, rgba(96,70,38,.16) 100%);
@@ -210,7 +216,7 @@ html[data-lamp="dark"] body::after {
 .prog-chip { display:inline-flex; align-items:center; gap:7px; }
 .prog-chip .prog-bar { display:inline-block; width:72px; height:4px; border-radius:2px; background:var(--rule); overflow:hidden; }
 .prog-chip .prog-bar i { display:block; height:100%; background:var(--accent); }
-/* Under the lamp the reading surfaces get a slightly heavier stroke — the
+/* Under the lamp the reading surfaces get a slightly heavier stroke â€” the
    warm palette softens edges, and Persian reads better a touch bolder. */
 html[data-lamp] .article-text, html[data-lamp] .dual-fa, html[data-lamp] .paras-fa,
 html[data-lamp] .article-fa, html[data-lamp] .pair-fa { font-weight:550; }
@@ -372,7 +378,7 @@ body.focus-mode .article-foot,
 body.focus-mode .article-permalink { display:none !important; }
 body.focus-mode .article-head { margin-bottom:8px; }
 body.focus-mode .article { padding-block:18px; }
-/* immersive: the reading column owns the viewport — masthead, search band and
+/* immersive: the reading column owns the viewport â€” masthead, search band and
    footer recede; only a slim exit affordance stays reachable */
 body.focus-mode .search-band,
 body.focus-mode .colophon-foot,
@@ -385,7 +391,7 @@ body.focus-mode .article-fa { max-width:var(--measure); margin-inline:auto; }
 body.focus-mode .article-text { max-width:var(--measure); }
 body.focus-mode .plates { max-width:none; }
 body.focus-mode .view { padding-top:12px; }
-/* keep the masthead — it carries the focus button, the only visible exit */
+/* keep the masthead â€” it carries the focus button, the only visible exit */
 .index-rail {
   position:sticky; inset-block-start: calc(var(--mast-h) + 16px); display:flex; flex-direction:column; gap:20px;
   max-height: calc(100vh - var(--mast-h) - 28px); overflow:auto; scrollbar-width:thin;
@@ -586,7 +592,7 @@ span.pager-btn.is-disabled { opacity:.4; border-style:dashed; color:var(--ink-4)
 .article-text { max-width:none; font-size:var(--fs-read); line-height:2.05; text-align:justify; text-justify:inter-word; hyphens:none; }
 .article-text p { margin:0 0 10px; text-align:justify; text-justify:inter-word; }
 .article-text p:last-of-type { margin-bottom:0; }
-/* Quoted speech is amber — neither the blue accent nor paper — so it reads as
+/* Quoted speech is amber â€” neither the blue accent nor paper â€” so it reads as
    someone else's words. One box holds the original and its Persian beneath. */
 .post-quote { margin:0 0 16px; padding:14px 18px; border-inline-start:3px solid var(--quote-line); border-radius:12px; background:var(--quote-soft); }
 .dual > .post-quote { margin:0; }
@@ -595,7 +601,7 @@ span.pager-btn.is-disabled { opacity:.4; border-style:dashed; color:var(--ink-4)
 .post-quote-chain { display:inline-flex; margin-inline-start:8px; font-family:var(--mo); font-size:10.5px; color:var(--accent-deep); background:var(--paper-raised); border:1px solid var(--accent-line); border-radius:999px; padding:2px 8px; }
 .post-quote-body { display:block; font-size:var(--fs); line-height:1.95; color:var(--ink-2); }
 .post-quote-body.is-fa { margin-top:8px; padding-top:8px; border-top:1px dashed var(--quote-line); font-family:var(--fa); color:var(--ink); text-align:right; }
-/* language switch — a compact segmented control in the journal header */
+/* language switch â€” a compact segmented control in the journal header */
 .lang-tabs { border:0; padding:3px; gap:2px; background:var(--paper-sunk); border-radius:10px; }
 .lang-tabs .tab { border-radius:8px; padding:4px 10px; min-height:30px; font-size:12px; }
 .lang-tabs .tab.is-active { background:var(--paper-raised); color:var(--ink); box-shadow:var(--shadow-sm); }
@@ -652,7 +658,7 @@ span.pager-btn.is-disabled { opacity:.4; border-style:dashed; color:var(--ink-4)
 .plate-media { display:block; position:relative; overflow:hidden; aspect-ratio:var(--ar,auto); background:var(--paper-sunk); border-radius:10px; }
 .plate-media img { width:100%; height:100%; object-fit:contain; opacity:0; transition:opacity .35s ease; }
 .plate-media img.is-loaded { opacity:1; }
-.plate-media.is-broken::after { content:'تصویر در دسترس نیست'; position:absolute; inset:0; display:grid; place-items:center; font-size:12px; color:var(--bad); background:var(--bad-soft); }
+.plate-media.is-broken::after { content:'ØªØµÙˆÛŒØ± Ø¯Ø± Ø¯Ø³ØªØ±Ø³ Ù†ÛŒØ³Øª'; position:absolute; inset:0; display:grid; place-items:center; font-size:12px; color:var(--bad); background:var(--bad-soft); }
 .plate-skeleton { position:absolute; inset:0; background:linear-gradient(90deg, var(--paper-sunk) 0 40%, var(--paper-warm) 50% 60%, var(--paper-sunk) 100%); background-size:300% 100%; animation:shimmer 1.4s linear infinite; }
 @keyframes shimmer { from { background-position:120% 0; } to { background-position:-80% 0; } }
 .plate-chip { position:absolute; inset-block-start:12px; inset-inline-end:12px; z-index:2; display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:4px 11px; font-size:11.5px; font-weight:700; color:var(--accent-deep); background:var(--glass-strong); backdrop-filter:blur(8px); border:1px solid var(--accent-line); border-radius:999px; box-shadow:var(--shadow-sm); }
@@ -669,7 +675,7 @@ span.pager-btn.is-disabled { opacity:.4; border-style:dashed; color:var(--ink-4)
 .cap-note { flex:1 1 100%; display:inline-flex; align-items:baseline; gap:6px; margin-top:2px; padding-inline-start:8px; border-inline-start:2px solid var(--accent-line); font-family:var(--fa); font-size:11.5px; line-height:1.6; color:var(--accent-deep); }
 .cap-note .icon { width:13px; height:13px; flex:none; transform:translateY(2px); }
 
-/* transcript — in-place translation */
+/* transcript â€” in-place translation */
 .transcript { margin-top:12px; }
 .block { padding:0 0 14px; border-bottom:1px dashed var(--rule); }
 .block:last-child { border-bottom:0; padding-bottom:0; }
@@ -690,7 +696,7 @@ span.pager-btn.is-disabled { opacity:.4; border-style:dashed; color:var(--ink-4)
 .paras-en { font-family:var(--en); direction:ltr; text-align:left; font-size:var(--fs-quiet); line-height:var(--lh-en); color:var(--ink-2); }
 .paras-fa { font-size:var(--fs-gloss); line-height:2; text-align:justify; text-justify:inter-word; }
 
-/* dual view — original paragraph, Persian beneath it. Plain text: only quoted
+/* dual view â€” original paragraph, Persian beneath it. Plain text: only quoted
    speech is boxed, so ordinary paragraphs no longer read as quotes. */
 .dual { display:flex; flex-direction:column; gap:14px; }
 .dual-en { font-family:var(--en); direction:ltr; text-align:left; font-size:var(--fs-gloss); line-height:1.8; color:var(--ink-2); }
@@ -732,7 +738,7 @@ html[dir="rtl"] .anno-peek { border-radius:0 12px 12px 0; }
 .pane-scroll { flex:1; min-height:0; overflow:scroll; display:flex; padding:18px; direction:ltr; touch-action:none; overscroll-behavior:contain; scrollbar-width:thin; cursor:default; background:
   radial-gradient(circle at 50% 0%, rgba(255,255,255,.4), transparent 55%), var(--paper-sunk); }
 /* Chrome and Safari zoom the whole page when a pinch starts outside the plate
-   scroller — the toolbar, the foot and the notes sheet all qualify. Pinch is
+   scroller â€” the toolbar, the foot and the notes sheet all qualify. Pinch is
    the viewer's own gesture, so those surfaces opt out of it; the scrollable
    panels keep pan-y so their lists still scroll under a thumb. */
 .viewer-toolbar, .pane-foot, .viewer-backdrop { touch-action:none; }
@@ -776,7 +782,7 @@ html[data-lamp] .pane-scroll { background: radial-gradient(circle at 50% 0%, rgb
 .tab.is-active::after { content:''; position:absolute; inset-inline:10px; inset-block-end:-1px; height:2.5px; border-radius:2px; background:var(--grad); }
 .detail-toolbar .tabs { border-bottom:0; padding:0; }
 @media (max-width:860px) {
-  /* tablet / small laptop: the five-column index row crowds — keep number,
+  /* tablet / small laptop: the five-column index row crowds â€” keep number,
      name and the accent count; title and the rest fold away */
   .index-row { grid-template-columns:26px minmax(0,1fr) auto; gap:10px; padding:14px 16px; }
   .index-row .idx-title, .index-row .idx-cell:not(.is-accent) { display:none; }
@@ -804,8 +810,8 @@ html[data-lamp] .pane-scroll { background: radial-gradient(circle at 50% 0%, rgb
     padding:3px; border:1px solid var(--rule); border-radius:999px; background:var(--paper-raised);
   }
   .viewer-toolbar .vt-zoom { height:40px; }
-  /* «پهنا» is the mode a phone actually needs for a wide chart — «Fit» shrinks
-     a 1200×300 plate to a 350×90 strip nobody can read. Only 1:1 stays folded. */
+  /* Â«Ù¾Ù‡Ù†Ø§Â» is the mode a phone actually needs for a wide chart â€” Â«FitÂ» shrinks
+     a 1200Ã—300 plate to a 350Ã—90 strip nobody can read. Only 1:1 stays folded. */
   .viewer-toolbar #lbZoomActual { display:none; }
 }
 
@@ -814,7 +820,7 @@ html[data-lamp] .pane-scroll { background: radial-gradient(circle at 50% 0%, rgb
    plate into the board margin. The global `img, svg, video, canvas` reset
    (`max-width:100%`) was quietly clamping it to the stage, so every mark was
    mapped through a viewBox squeezed to half its width and landed somewhere
-   else — drawing worked, but the mark appeared in the wrong place. */
+   else â€” drawing worked, but the mark appeared in the wrong place. */
 .anno-layer { position:absolute; inset:0; width:100%; height:100%; max-width:none; max-height:none; display:block; pointer-events:none; z-index:3; overflow:visible; }
 /* Over the margin the layer and the board have to agree to the pixel: both are
    driven by the same two custom properties, and JS keeps those in step with the
@@ -839,7 +845,7 @@ html[data-lamp] .pane-scroll { background: radial-gradient(circle at 50% 0%, rgb
 .anno-image { pointer-events:none; }
 .anno-image-void { fill:var(--paper-warm); stroke:var(--rule-strong); stroke-width:1; stroke-dasharray:6 4; }
 .anno-image-void-text { fill:var(--ink-3); font-family:var(--fa); }
-.pane-board.is-drop::after { content:'تصویر را رها کنید تا روی تخته بیاید'; position:absolute; inset:10px; z-index:6; display:grid; place-items:center; padding:12px; border:2px dashed var(--accent); border-radius:12px; background:rgba(37,99,235,.07); color:var(--accent-deep); font-family:var(--fa); font-size:14px; font-weight:700; line-height:1.5; text-align:center; pointer-events:none; backdrop-filter:blur(2px); }
+.pane-board.is-drop::after { content:'ØªØµÙˆÛŒØ± Ø±Ø§ Ø±Ù‡Ø§ Ú©Ù†ÛŒØ¯ ØªØ§ Ø±ÙˆÛŒ ØªØ®ØªÙ‡ Ø¨ÛŒØ§ÛŒØ¯'; position:absolute; inset:10px; z-index:6; display:grid; place-items:center; padding:12px; border:2px dashed var(--accent); border-radius:12px; background:rgba(37,99,235,.07); color:var(--accent-deep); font-family:var(--fa); font-size:14px; font-weight:700; line-height:1.5; text-align:center; pointer-events:none; backdrop-filter:blur(2px); }
 .anno-mark:focus-visible .anno-hit { stroke:var(--accent); stroke-width:1.5; stroke-dasharray:4 3; }
 .anno-hit { fill:transparent; stroke:none; }
 .anno-note-text,.anno-label-text,.anno-stamp-text { font-family:var(--fa); font-weight:500; }
@@ -1064,7 +1070,7 @@ html[data-lamp] .pane-scroll { background: radial-gradient(circle at 50% 0%, rgb
 .result-main { min-width:0; }
 .result-side { align-self:center; color:var(--ink-4); display:grid; place-items:center; }
 .result-side .icon { width:16px; height:16px; }
-.result-side[title="نشان‌شده"] { color:var(--accent); }
+.result-side[title="Ù†Ø´Ø§Ù†â€ŒØ´Ø¯Ù‡"] { color:var(--accent); }
 .result-title { font-size:15.5px; font-weight:800; line-height:1.8; }
 .result-title:hover { color:var(--accent-deep); }
 .result-snippet { margin-top:5px; font-size:14px; line-height:1.9; color:var(--ink-2); max-width:78ch; }
@@ -1162,7 +1168,7 @@ html[data-lamp] .pane-scroll { background: radial-gradient(circle at 50% 0%, rgb
 .to-top .icon { width:19px; height:19px; }
 
 /* The way back from a plate's "go to post" hop: a quiet pill in the corner
-   opposite «بازگشت به بالا», naming the spot it returns to. */
+   opposite Â«Ø¨Ø§Ø²Ú¯Ø´Øª Ø¨Ù‡ Ø¨Ø§Ù„Ø§Â», naming the spot it returns to. */
 .return-chip {
   position:fixed; inset-block-end:22px; inset-inline-start:22px; z-index:200;
   display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:10px 18px;
@@ -1359,7 +1365,7 @@ html[dir="rtl"] .toast.is-on { transform:translate(50%,0); }
   .anno-zone-actions #annoDuplicate { display:none; }
 }
 
-/* touch — 40px minimum everywhere tappable */
+/* touch â€” 40px minimum everywhere tappable */
 @media (pointer:coarse) {
   .text-action, .article-permalink, .toc-item, .tab, .rail-link, .doc-back, .btn-sm, .pager-btn { min-height:40px; }
   .plate-chip { min-height:34px; }
@@ -1371,6 +1377,7 @@ html[dir="rtl"] .toast.is-on { transform:translate(50%,0); }
 /* reduced motion */
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto; }
+  .pane-board, .pane-stage { transition:none !important; }
   .plate-skeleton { animation:none; background:var(--paper-sunk); }
   .view.is-active { animation:none; }
 }

@@ -1,4 +1,4 @@
-/* RTM archive — offline shell and on-demand shard cache.
+﻿/* RTM archive â€” offline shell and on-demand shard cache.
  *
  * The site is made of many small files now, so the network layer can do the
  * heavy lifting a single monolithic data script never allowed:
@@ -11,7 +11,7 @@
  *
  * Bump VERSION on every deploy; activate() drops every older cache.
  */
-const VERSION = 'rtm-v100';
+const VERSION = 'rtm-v101';
 const SHELL_CACHE = VERSION + '-shell';
 const DATA_CACHE = VERSION + '-data';
 const THUMB_CACHE = VERSION + '-thumb';
