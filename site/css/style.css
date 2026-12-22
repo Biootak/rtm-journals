@@ -371,7 +371,6 @@ body.focus-mode .colophon { grid-template-columns: minmax(0,1fr); }
 @media (min-width:1001px) { body.focus-mode .index-rail { display:none; } }
 /* focus mode = reading posture: the margin chrome (annotation rail, thread
    lines, per-post action row) steps aside so only the text column remains */
-body.focus-mode .anno-rail,
 body.focus-mode .post-thread,
 body.focus-mode .thread-line,
 body.focus-mode .article-foot,
